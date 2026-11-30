@@ -5,6 +5,7 @@
 ## 중요: Claude Desktop vs Claude Code
 
 - **Claude Desktop**의 MCP 설정: `~/Library/Application Support/Claude/claude_desktop_config.json`
+  - Windows(MSIX 앱 6.x): `%LOCALAPPDATA%\Claude-Data\claude_<id>\claude_desktop_config.json` — `%APPDATA%\Claude`가 아님 (2026-12-01 확인)
 - **Claude Code**의 MCP 설정: `~/.claude.json`
 - 두 설정은 **별도**이므로 **공유되지 않음**
 - `claude mcp add-from-claude-desktop` 명령으로 가져올 수 있으나, 인터랙티브 UI가 필요하여 실패할 수 있음
@@ -242,6 +243,41 @@ claude mcp add -s user claude-mermaid -- npx -y claude-mermaid
 **Obsidian 통합:**
 - Mermaid 코드 복사 → Obsidian 노트에 붙여넣기 (네이티브 렌더링)
 - 또는 PNG 저장 → vault/attachments/에 저장 후 `![[diagram.png]]` 삽입
+
+### kordoc (한글 문서 HWP·HWPX 읽기·편집)
+
+HWP 3.x/5.x·HWPX·PDF·DOCX·XLSX → Markdown, 서식 보존 편집(patch)·양식 채우기·HWPX 생성. 한컴오피스 불필요, Node 20+. npm `kordoc` (MIT) — https://github.com/chrisryugj/kordoc · 사용법 `docs/usage.md`.
+
+**Claude Code — 플러그인(스킬 + CLI). MCP로는 등록하지 않는다** (셸이 있어 CLI로 충분, 도구 중복 방지):
+```bash
+claude plugin install kordoc@anthropic-plugin-directory
+```
+스킬이 `npx -y kordoc@<플러그인 버전>`을 부른다. 공식 디렉터리판은 최신보다 뒤처진다 (2026-12-01: 4.22.13 vs npm 4.25.34 — 문단·표 행 추가/삭제 편집, `to-hwpx` 변환이 없음). 그 기능이 필요해지면 저자 마켓플레이스판으로 교체:
+```bash
+claude plugin uninstall kordoc@anthropic-plugin-directory
+claude plugin install kordoc --marketplace chrisryugj/kordoc
+```
+
+**Claude Desktop — MCP 서버 (도구 22개):**
+```json
+{
+  "mcpServers": {
+    "kordoc": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "kordoc@4.25.34", "mcp"]
+    }
+  }
+}
+```
+
+**환경별 차이점:**
+- Mac: `"command": "npx", "args": ["-y", "kordoc@<버전>", "mcp"]` (`cmd /c`는 Windows에서 `.cmd`를 못 찾는 경우 대비)
+- 버전은 고정해 둔다 (업스트림 `setup`도 고정 등록). 올릴 때 이 문자열만 수정
+- `npx -y kordoc setup`은 대화형 마법사라 에이전트 셸에서 못 돌린다 — 위처럼 수동 등록
+- 기본값은 허용 확장자 파일을 디스크 어디서든 읽는다. 범위를 좁히려면 `env`에 `KORDOC_ROOT=<폴더>`, 외부 통신(OCR 모델 첫 다운로드) 차단은 `KORDOC_OFFLINE=1`
+- claude.ai 웹은 로컬 MCP를 못 쓴다 — CLI로 Markdown 변환 후 올린다
+
+**실측 (2026-12-01, Windows PC)**: HWP 5.x 2건 → Markdown, patch로 글 2곳 수정 → 재파싱·PNG 렌더로 반영 확인 (4.22.13·4.25.34 둘 다). 설정의 명령 그대로 MCP 핸드셰이크 0.6초·도구 22개. patch 종료 코드 2 = 건너뛴 편집 있음 (이미지 줄은 늘 건너뜀 — 실패 아님).
 
 ---
 
