@@ -5,26 +5,7 @@
   모드 1 (한글 요청)  : 작업 전에 요청 핵심을 구어체 영어로 끊어 보여줌 (학습용 모델 문장)
   모드 2 (영어 시도)  : 이해한 내용 + 개선한 요청문을 보여주고 작업 진행
 판정은 결정론적(한글 글자 비율). 끄기: 환경변수 ENGLISH_COACH=off (settings.json "env"에 두면 머신·저장소 단위로 적용).
-짧은 확인·슬래시 커맨드·글자가 거의 없는 프롬프트(붙여넣기 등)는 건너뛴다.
-
-TODO(2026-12-15 · 미구현): 사람이 치지 않은 프롬프트를 건너뛸 것.
-  증상: 영어로 된 서브에이전트 보고가 도착하면 모드 2가 주입된다 (Vault 세션 실측 2회).
-  원인: UserPromptSubmit은 서브에이전트 보고·다른 세션 메시지에도 뜨는데 stdin에 구분 필드가 없다
-        (실측: 사람이 친 것과 키가 같다 — cwd·hook_event_name·permission_mode·prompt·prompt_id·
-        scratchpad_dir·session_id·transcript_path). 남는 신호는 prompt 첫머리뿐.
-  실측한 첫머리:
-    `<task-notification>\n<task-id>…`            백그라운드 서브에이전트 완료 (claude -p, hook stdin 직접 확인)
-    `<agent-message from="…">\n[Subagent hand-back] …`  서브에이전트 hand-back (VSCode 세션 transcript의
-                                                  queued_command.prompt — hook stdin은 직접 못 봄)
-  고칠 곳: main()에서 `prompt.startswith("/")` 검사 옆.
-    if re.match(r"<[a-z][a-z-]*[\s>]", prompt): return     # 하네스가 만든 태그로 시작 = 사람이 친 것이 아님
-  확인: 아래 둘 다 출력이 없어야 한다.
-    printf '%s' '{"prompt":"<task-notification>\\n<result>A long English report body here.</result>"}' | python english_coach.py
-    printf '%s' '{"prompt":"<agent-message from=\\"a1\\">\\n[Subagent hand-back] A long English report."}' | python english_coach.py
-  그리고 평소 한글·영어 프롬프트는 그대로 모드 1·2가 나와야 한다 (evals의 hook 태그).
-  주의: 첫머리 형식은 하네스 버전에 달려 있다 — 다시 새면 위 실측부터 다시 할 것. 예약 작업·/loop 프롬프트는
-        사용자가 쓴 글이라 대상이 아니다 (미실측).
-  반영: plugin.json version 올리기 → validate → plugin update → 재시작 (docs/AUTHORING.md).
+짧은 확인·슬래시 커맨드·글자가 거의 없는 프롬프트(붙여넣기 등)·사람이 치지 않은 프롬프트(서브에이전트 보고 등)는 건너뛴다.
 """
 import json
 import os
@@ -60,6 +41,15 @@ def main() -> None:
         return
     prompt = (data.get("prompt") or data.get("user_input") or "").strip()
     if not prompt or prompt.startswith("/"):
+        return
+    # 하네스가 만든 태그로 시작 = 사람이 친 것이 아님. UserPromptSubmit은 서브에이전트 보고·다른 세션 메시지에도
+    # 뜨는데 stdin에 구분 필드가 없어(키가 사람이 친 것과 같다) 남는 신호는 prompt 첫머리뿐이다. 2026-12-15 실측:
+    #   `<task-notification>\n<task-id>…`                  백그라운드 서브에이전트 완료 (claude -p, hook stdin 직접 확인)
+    #   `<agent-message from="…">\n[Subagent hand-back] …`  서브에이전트 hand-back (VSCode 세션 transcript의
+    #                                                       queued_command.prompt — hook stdin은 직접 못 봄)
+    # 첫머리 형식은 하네스 버전에 달려 있다 — 영어 보고에 모드 2가 다시 뜨면 이 실측부터 다시 할 것.
+    # 예약 작업·/loop 프롬프트는 사용자가 쓴 글이라 대상이 아니다 (미실측).
+    if re.match(r"<[a-z][a-z-]*[\s>]", prompt):
         return
     # URL·코드 경로 제거 후 글자만 센다 (붙여넣기 위주 프롬프트 제외)
     text = re.sub(r"https?://\S+|`[^`]*`|```.*?```", " ", prompt, flags=re.S)
