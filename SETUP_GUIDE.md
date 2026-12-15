@@ -75,6 +75,10 @@ Mac 을 끄고 Windows 로 옮겨도 같은 작업을 이어가려면 Vault **�
 
 결정 지점(접근 확정 전·완료 선언 전)에 상위 모델이 대화 전체를 검토하는 실험 기능. `/advisor opus`로 켬, `advisorModel` 설정으로 고정. 호출마다 비용 발생 — 기본 off, 클러스터 세션처럼 판단 실수 비용이 큰 곳에서만.
 
+## 6-1. 선택: Codex(GPT) 병용
+
+저장소에서 커밋 전 검토를 GPT에 맡기는 세팅 — Codex CLI · Claude Code 플러그인 · 양쪽 역할 규칙. dev 세션을 돌리는 기기에만. 절차 · 확인 · 적용 현황 = [docs/CODEX.md](docs/CODEX.md) "워크스테이션 세팅" (로그인이 대화형이라 스크립트에 넣지 않음).
+
 ## 7. 워크스테이션 케이스
 
 - **Vault 있음 (맥북)**: `permissions.additionalDirectories` + `sandbox.filesystem.allowWrite`에 Vault 경로

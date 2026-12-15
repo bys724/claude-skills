@@ -71,6 +71,13 @@
 - **커밋 메시지에 `Co-Authored-By: Claude ...` 라인 추가하지 말 것**: 법적 의무 없고 개인 연구 repo에서 실질적 이점 없음. 논문 제출 시점에 AI 도구 사용은 논문 본문에 한 번 명시하면 충분
 - **기기를 바꾸는 세션(Mac ↔ Windows)**: 시작 시 관련 저장소 `git fetch`, 끝날 때 커밋분을 push — 다른 기기가 pull로 받아야 하므로 이 경우만 요청 없이 push한다. 그 외엔 요청 시만 push
 
+## GPT(Codex) 병용
+
+- **역할 고정**: 작성 · 수정 · 커밋은 Claude, GPT는 검토와 논의만. Vault와 저장소 모두 같다. GPT 쪽 규칙은 `~/.codex/AGENTS.md`(전역)이고, Vault 폴더에 검토 규칙이 따로 있으면(예: `Projects/Self-Cancellation/AGENTS.md`) 그 폴더 규칙을 따른다
+- **저장소의 커밋 전 검토**: 사용자가 `/codex:review` · `/codex:adversarial-review`를 직접 친다. 결과는 그대로 보여 주고 고치지 않는다. 사용자가 반영을 지시하면 지적마다 해당 코드를 직접 확인해 맞는 것만 고치고 「반영 #번 · 미반영 #번 + 이유」로 보고한다. 설계 방향에 관한 지적은 고치지 않고 사용자 판단으로 넘긴다
+- **Codex에 작업을 넘기지 않는다**: `codex:codex-rescue`(쓰기 권한으로 Codex를 돌리는 에이전트)는 쓰지 않는다 — settings `permissions.deny`로도 막혀 있다. review gate도 켜지 않는다
+- 세팅 · 명령 · 한계: claude-skills `docs/CODEX.md`
+
 ## 수식 표현
 
 - **터미널 응답**: plain text로 변환 (V*(s) = max_a [...])

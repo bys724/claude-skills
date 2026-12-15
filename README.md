@@ -15,7 +15,8 @@ claude-skills/
 │   └── evals/           `claude plugin eval` cases — skill triggers, hook modes
 ├── templates/
 │   ├── user/            ~/.claude/CLAUDE.md master · settings.json keys      (per workstation)
-│   └── project-dev/     settings.json (style) · STATUS.md · CLAUDE.md snippet  (per experiment repo)
+│   ├── project-dev/     settings.json (style) · STATUS.md · CLAUDE.md snippet  (per experiment repo)
+│   └── codex/           ~/.codex/AGENTS.md master — Codex's role: reviewer, no edits  (per workstation)
 ├── scripts/             setup-workstation.sh · apply-project-dev.sh
 ├── routines/            instructions read by cloud routines (/schedule) — weekly-brief.md
 ├── docs/                AUTHORING.md (skills/agents/styles) · mcp-servers.md · CODEX.md (using Codex alongside) · troubleshooting
