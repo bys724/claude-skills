@@ -109,7 +109,7 @@ tools:
 - **입출력 인코딩을 locale에 맡기지 말 것** — stdin은 `sys.stdin.buffer.read().decode("utf-8")`, 출력 JSON은 `ensure_ascii=True`(기본값). Windows cp949·C locale에서 한글·이모지로 hook이 죽는다 (실측). `reconfigure()`는 3.7+ 라 클러스터 python3 3.6에선 무효
 - 주입 지시문은 스크립트 안에 둔다(단일 정본). 범위를 명시할 것 — "이 블록에만 적용, 다른 영어 교정 요청엔 적용 안 함"처럼. 모델은 한 과제의 지시를 다른 과제에 자동 일반화하지 않지만, 반대로 새어 나가는 것도 막아야 한다
 - 테스트는 가짜 stdin으로: `echo '{"prompt":"..."}' | python hooks/english_coach.py`. hook 변경은 재시작 후에만 반영된다
-- **`UserPromptSubmit`은 사람이 친 프롬프트에서만 뜨지 않는다** — 세션 예약 작업·`/loop` 반복, 백그라운드 서브에이전트의 결과 보고, 다른 세션이 보낸 메시지에도 돈다 ([공식 문서](https://code.claude.com/docs/en/hooks)). 이를 가려낼 입력 필드가 없고 이 이벤트는 matcher도 받지 않는다 (2026-12-15 문서 확인). 그래서 `english_coach.py`는 영어로 된 서브에이전트 보고를 "영어 시도"로 읽고 모드 2를 주입한다 (2026-12-15 Vault 세션 실측 2회). **미해결** — 고치기 전에 그 경우 stdin `prompt`에 무엇이 들어오는지부터 찍어 볼 것
+- **`UserPromptSubmit`은 사람이 친 프롬프트에서만 뜨지 않는다** — 세션 예약 작업·`/loop` 반복, 백그라운드 서브에이전트의 결과 보고, 다른 세션이 보낸 메시지에도 돈다 ([공식 문서](https://code.claude.com/docs/en/hooks)). 이를 가려낼 입력 필드가 없고 이 이벤트는 matcher도 받지 않는다 (2026-12-15 문서 확인). 그래서 `english_coach.py`는 영어로 된 서브에이전트 보고를 "영어 시도"로 읽고 모드 2를 주입한다 (2026-12-15 Vault 세션 실측 2회). 같은 날 실측: 그 경우 stdin의 키는 사람이 친 것과 같고, `prompt`가 `<task-notification>` 또는 `<agent-message from=…>` 태그로 시작한다. **미구현** — 수정 사양과 확인 명령은 `english_coach.py` 상단 TODO
 - 끄기: `ENGLISH_COACH=off` (settings `env`)
 
 ## Eval (`plugins/ys-research/evals/`)
