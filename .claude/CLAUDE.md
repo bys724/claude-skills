@@ -10,7 +10,7 @@ plugins/ys-research/              # 플러그인: skills/ agents/ output-styles/
 templates/user/                   # ~/.claude 로 복사되는 CLAUDE.md 마스터 · settings.json 키
 templates/project-dev/            # 실험 저장소에 적용하는 settings.json · STATUS.md · CLAUDE.md snippet
 scripts/                          # setup-workstation.sh · apply-project-dev.sh
-docs/                             # AUTHORING.md · mcp-servers.md · 트러블슈팅
+docs/                             # AUTHORING.md · mcp-servers.md · CODEX.md · 트러블슈팅
 vendor/mcp/nanobanana             # git submodule (MCP 서버, 이 경로에서 실행)
 ```
 

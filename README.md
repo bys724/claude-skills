@@ -18,7 +18,7 @@ claude-skills/
 │   └── project-dev/     settings.json (style) · STATUS.md · CLAUDE.md snippet  (per experiment repo)
 ├── scripts/             setup-workstation.sh · apply-project-dev.sh
 ├── routines/            instructions read by cloud routines (/schedule) — weekly-brief.md
-├── docs/                AUTHORING.md (skills/agents/styles) · mcp-servers.md · troubleshooting
+├── docs/                AUTHORING.md (skills/agents/styles) · mcp-servers.md · CODEX.md (using Codex alongside) · troubleshooting
 └── vendor/mcp/nanobanana   git submodule — MCP server run from this path
 ```
 
