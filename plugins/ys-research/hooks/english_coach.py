@@ -4,7 +4,7 @@
 사용자 프롬프트의 언어를 보고 그 턴의 지시문을 주입한다.
   모드 1 (한글 요청)  : 작업 전에 요청 핵심을 구어체 영어로 끊어 보여줌 (학습용 모델 문장)
   모드 2 (영어 시도)  : 이해한 내용 + 개선한 요청문을 보여주고 작업 진행
-판정은 결정론적(한글 글자 비율). 끄기: 환경변수 ENGLISH_COACH=off (settings.json "env"에 두면 머신·저장소 단위로 적용).
+판정은 결정론적(한글 어절 수·마지막 어절·한글 글자 비율). 끄기: 환경변수 ENGLISH_COACH=off (settings.json "env"에 두면 머신·저장소 단위로 적용).
 짧은 확인·슬래시 커맨드·글자가 거의 없는 프롬프트(붙여넣기 등)·사람이 치지 않은 프롬프트(서브에이전트 보고 등)는 건너뛴다.
 """
 import json
@@ -59,8 +59,13 @@ def main() -> None:
         return
     # 한국어 문법 문장은 조사·어미가 여러 어절에 붙는다 → 한글 포함 어절이 3개 이상이면 영어 용어가 많아도 한글 요청.
     # 영어 시도에 모르는 단어만 한글로 섞은 경우("check the 대조군 of ...")는 어절 1~2개라 모드 2.
-    hangul_words = sum(1 for w in text.split() if HANGUL.search(w))
-    is_korean = hangul_words >= 3 or hangul / (hangul + latin) >= 0.3
+    # 어절이 1~2개여도 마지막 어절이 한글이면 한글 요청 — 한국어는 서술어가 문장 끝에 온다. 파일명·영어 용어가 붙은
+    # 짧은 요청("english_coach.py TODO대로 고쳐줘")이 글자 비율로는 영어로 읽히던 것 (2026-12-15 실측).
+    # 대가: 영어 시도가 한글 단어로 끝나면("explain the 공분산") 모드 1이 된다.
+    words = [w for w in text.split() if HANGUL.search(w) or LATIN.search(w)]   # ㅎㅎ·이모지·기호뿐인 어절 제외
+    hangul_words = sum(1 for w in words if HANGUL.search(w))
+    ends_korean = bool(HANGUL.search(words[-1]))
+    is_korean = hangul_words >= 3 or ends_korean or hangul / (hangul + latin) >= 0.3
     mode = MODE1 if is_korean else MODE2
     print(json.dumps({
         "hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": mode}
