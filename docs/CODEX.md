@@ -44,7 +44,7 @@ node ~/.claude/plugins/cache/openai-codex/codex/*/scripts/codex-companion.mjs se
 codex exec --skip-git-repo-check "네 전역 규칙상 역할을 한 줄로"                              # "검토자 · 논의 상대"가 나오면 AGENTS.md가 읽힌 것
 ```
 
-**적용 현황**: Mac (2026-12-15 · Codex CLI 0.177.4 · 플러그인 1.0.6 · 위 확인 둘 다 통과 · `/codex:review` 실사용은 아직) · ETRI camera PC (2026-12-15 · Codex CLI 0.177.4 · 플러그인 1.0.6 · 위 확인 둘 다 통과 — CLI는 nvm 경로에 설치, root 소유의 깨진 `/usr/local/bin/codex`가 남아 있어 nvm이 안 잡히는 셸에서는 그쪽이 실행됨 · `codex exec` 확인은 터미널 밖(Claude Code의 Bash 등)에서 stdin을 기다리며 멈춤 → `</dev/null`을 붙일 것). Windows PC는 미적용.
+**적용 현황**: Mac (2026-12-15 · Codex CLI 0.177.4 · 플러그인 1.0.6 · 위 확인 둘 다 통과 · `/codex:review` 실사용은 아직) · ETRI camera PC (2026-12-15 · Codex CLI 0.177.4 · 플러그인 1.0.6 · 위 확인 둘 다 통과 — CLI는 nvm 경로에 설치, root 소유의 깨진 `/usr/local/bin/codex`가 남아 있어 nvm이 안 잡히는 셸에서는 그쪽이 실행됨 · `codex exec` 확인은 터미널 밖(Claude Code의 Bash 등)에서 stdin을 기다리며 멈춤 → `</dev/null`을 붙일 것). · Windows PC (2026-12-16 · Codex CLI 0.177.4 · 플러그인 1.0.6 · 위 확인 둘 다 통과 — VSCode Codex 확장의 로그인을 그대로 써서 `codex login` 불필요 · Vault 폴더에서 플러그인 끔).
 
 ## 플러그인 (`openai/codex-plugin-cc`)
 
